@@ -79,6 +79,61 @@ function filterSnippetsAlreadyInCaretWindow(
   );
 }
 
+/**
+ * Orders already-selected snippets for maximum LLM prompt-cache (KV prefix
+ * cache) reuse: most stable context first, most volatile context last.
+ *
+ * Selection still follows priority order (diagnostics, opened files, etc. get
+ * their budget first), but emitting diagnostics or tab-MRU-ordered files at
+ * line 1 invalidates the entire prefix cache on every transient syntax error
+ * or tab switch.
+ */
+type SnippetBucketKey =
+  | "diagnostics"
+  | "clipboard"
+  | "recentlyVisitedRanges"
+  | "recentlyEditedRanges"
+  | "recentlyOpenedFiles"
+  | "base";
+
+const EMISSION_TIER: Record<SnippetBucketKey, number> = {
+  base: 0,
+  recentlyOpenedFiles: 0,
+  recentlyVisitedRanges: 0,
+  recentlyEditedRanges: 1,
+  clipboard: 1,
+  diagnostics: 2,
+};
+
+function stableSnippetSortKey(snippet: AutocompleteSnippet): string {
+  const fp =
+    "filepath" in snippet && typeof snippet.filepath === "string"
+      ? snippet.filepath
+      : "";
+  // Deterministic key that does not depend on tab MRU order or keystroke-by-
+  // keystroke relevance score fluctuations.
+  return `${snippet.type}\0${fp}\0${snippet.content.slice(0, 64)}`;
+}
+
+export function orderSnippetsForPromptCache(
+  entries: Array<{ key: SnippetBucketKey; snippet: AutocompleteSnippet }>,
+): AutocompleteSnippet[] {
+  return entries
+    .map((entry, index) => ({
+      ...entry,
+      index,
+      tier: EMISSION_TIER[entry.key],
+      sortKey: stableSnippetSortKey(entry.snippet),
+    }))
+    .sort(
+      (a, b) =>
+        a.tier - b.tier ||
+        a.sortKey.localeCompare(b.sortKey) ||
+        a.index - b.index,
+    )
+    .map((entry) => entry.snippet);
+}
+
 export const getSnippets = (
   helper: HelperVars,
   payload: SnippetPayload,
@@ -180,7 +235,11 @@ export const getSnippets = (
     }))
     .sort((a, b) => a.priority - b.priority);
 
-  const finalSnippets = [];
+  const finalSnippets: AutocompleteSnippet[] = [];
+  const selectedEntries: Array<{
+    key: SnippetBucketKey;
+    snippet: AutocompleteSnippet;
+  }> = [];
   let remainingTokenCount = getRemainingTokenCount(helper);
 
   // tracks already added filepaths for deduplication
@@ -210,6 +269,7 @@ export const getSnippets = (
 
         if (remainingTokenCount >= snippetSize) {
           finalSnippets.push(snippet);
+          selectedEntries.push({ key, snippet });
           addedFilepaths.add(snippet.filepath);
           remainingTokenCount -= snippetSize;
         } else {
@@ -232,6 +292,7 @@ export const getSnippets = (
 
         if (remainingTokenCount >= snippetSize) {
           finalSnippets.push(snippet);
+          selectedEntries.push({ key, snippet });
 
           if ((snippet as AutocompleteCodeSnippet).filepath) {
             addedFilepaths.add((snippet as AutocompleteCodeSnippet).filepath);
@@ -248,5 +309,5 @@ export const getSnippets = (
     if (remainingTokenCount <= 0) break;
   }
 
-  return finalSnippets;
+  return orderSnippetsForPromptCache(selectedEntries);
 };

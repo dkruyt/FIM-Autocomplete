@@ -66,22 +66,38 @@ export function formatOpenedFilesContext(
   }
 
   // If they don't fit, adaptively trim them.
+  // Quantize the working budget and per-snippet limits so small keystroke-by-
+  // keystroke changes in the caret window don't shift the trim point of every
+  // opened file and invalidate the LLM prefix cache.
+  const BUDGET_STEP = 256;
+  const SNIPPET_STEP = 128;
+  let effectiveRemaining =
+    remainingTokenCount >= BUDGET_STEP + TOKEN_BUFFER
+      ? Math.floor((remainingTokenCount - TOKEN_BUFFER) / BUDGET_STEP) *
+          BUDGET_STEP +
+        TOKEN_BUFFER
+      : remainingTokenCount;
+
   setLogStats(recentlyOpenedFilesSnippets);
   const topScoredSnippets = rankByScore(recentlyOpenedFilesSnippets);
   let N = topScoredSnippets.length;
-  while (remainingTokenCount - TOKEN_BUFFER < N * minTokensInSnippet) {
+  while (effectiveRemaining - TOKEN_BUFFER < N * minTokensInSnippet) {
     topScoredSnippets.pop();
     N = topScoredSnippets.length;
     if (N === 0) break;
   }
 
+  // Stabilize order by filepath before allocating budgets so switching between
+  // the same open tabs keeps the exact same byte prefix.
+  topScoredSnippets.sort((a, b) => a.filepath.localeCompare(b.filepath));
+
   let trimmedSnippets = new Array<AutocompleteCodeSnippet>();
 
   while (N > 0) {
-    let W = 2 / (N + 1);
-    let snippetTokenLimit = Math.floor(
-      minTokensInSnippet +
-        W * (remainingTokenCount - TOKEN_BUFFER - N * minTokensInSnippet),
+    const rawLimit = Math.floor((effectiveRemaining - TOKEN_BUFFER) / N);
+    const snippetTokenLimit = Math.max(
+      minTokensInSnippet,
+      Math.floor(rawLimit / SNIPPET_STEP) * SNIPPET_STEP,
     );
 
     let trimmedSnippetAndTokenCount = trimSnippetForContext(
@@ -90,7 +106,7 @@ export function formatOpenedFilesContext(
       helper.modelName,
     );
     trimmedSnippets.push(trimmedSnippetAndTokenCount.newSnippet);
-    remainingTokenCount -= trimmedSnippetAndTokenCount.newTokens;
+    effectiveRemaining -= trimmedSnippetAndTokenCount.newTokens;
     topScoredSnippets.shift();
     N = topScoredSnippets.length;
   }
