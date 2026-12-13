@@ -86,11 +86,12 @@ export class HelperVars {
     // Construct basic prefix
     const maxPrefixTokens =
       this.options.maxPromptTokens * this.options.prefixPercentage;
-    const prunedPrefix = pruneLinesFromTop(
+    const rawPrunedPrefix = pruneLinesFromTop(
       this.fullPrefix,
       maxPrefixTokens,
       this.modelName,
     );
+    const prunedPrefix = alignTopPrunedPrefix(this.fullPrefix, rawPrunedPrefix);
 
     // Construct suffix
     const maxSuffixTokens = Math.min(
@@ -175,4 +176,38 @@ export class HelperVars {
     }
     return this._prunedSuffix;
   }
+}
+
+const PREFIX_ANCHOR_BLOCK_LINES = 32;
+const MIN_ANCHORED_PREFIX_LINES = 16;
+
+/**
+ * When `pruneLinesFromTop` drops leading lines from a large file, snap the
+ * starting line forward to a `PREFIX_ANCHOR_BLOCK_LINES` boundary.
+ *
+ * Without this, typing one new line in a large file pushes one line off the top
+ * of `prunedPrefix`, shifting line 1 on every newline and invalidating the
+ * entire file-prefix KV cache. Snapping forward never exceeds `maxPrefixTokens`
+ * and keeps the prefix start line pinned while editing within a block.
+ */
+export function alignTopPrunedPrefix(
+  fullPrefix: string,
+  prunedPrefix: string,
+  blockLines = PREFIX_ANCHOR_BLOCK_LINES,
+): string {
+  if (prunedPrefix === fullPrefix || blockLines <= 1) {
+    return prunedPrefix;
+  }
+  const fullLines = fullPrefix.split("\n");
+  const prunedLines = prunedPrefix.split("\n");
+  const startLine = fullLines.length - prunedLines.length;
+  if (startLine <= 0) {
+    return prunedPrefix;
+  }
+  const alignedStart = Math.ceil(startLine / blockLines) * blockLines;
+  const remaining = fullLines.length - alignedStart;
+  if (alignedStart <= startLine || remaining < MIN_ANCHORED_PREFIX_LINES) {
+    return prunedPrefix;
+  }
+  return fullLines.slice(alignedStart).join("\n");
 }
