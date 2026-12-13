@@ -41,7 +41,7 @@ class CometAPI extends OpenAI {
 
   static defaultOptions: Partial<LLMOptions> = {
     apiBase: "https://api.cometapi.com/v1/",
-    model: "gpt-4o-mini", // Default to a commonly available model
+    model: "gpt-6.1-terra", // Default to a commonly available model
   };
 
   constructor(options: LLMOptions) {

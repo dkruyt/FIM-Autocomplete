@@ -7,7 +7,7 @@ class SiliconFlow extends OpenAI {
   static providerName = "siliconflow";
   static defaultOptions: Partial<LLMOptions> = {
     apiBase: "https://api.siliconflow.cn/v1/",
-    model: "Qwen/Qwen2.5-Coder-32B-Instruct",
+    model: "Qwen/Qwen3-Coder-30B-A3B-Instruct",
     promptTemplates: {},
     useLegacyCompletionsEndpoint: false,
   };

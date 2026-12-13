@@ -153,7 +153,7 @@ export const Mistral: ModelProvider = {
     {
       model: "codestral-latest",
       displayName: "Codestral",
-      contextLength: 32768,
+      contextLength: 131072,
       description:
         "Cutting-edge generative model specifically designed and optimized for code generation tasks, including fill-in-the-middle and code completion.",
       regex: /codestral/i,

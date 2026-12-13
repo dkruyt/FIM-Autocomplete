@@ -121,8 +121,8 @@
             "Self-hosted llama.cpp server.",
             "Local Lemonade server with NPU/GPU acceleration.",
             "Mistral. Codestral is purpose-built for FIM. Native FIM endpoint.",
-            "DeepSeek. deepseek-coder has a native FIM endpoint.",
-            "Inception. Mercury Coder, a diffusion code model. Native FIM endpoint.",
+            "DeepSeek. deepseek-flash has a native FIM endpoint.",
+            "Inception. Mercury Edit 2, a diffusion code model (hosted API shutting down Dec 28, 2026). Native FIM endpoint.",
             "SiliconFlow. Hosted open models. Native FIM endpoint.",
             "Moonshot. Native FIM endpoint.",
             "OpenAI, or any gateway speaking the OpenAI API - set apiBase. Native FIM endpoint.",
@@ -185,7 +185,7 @@
           "type": "string",
           "default": "",
           "order": 2,
-          "markdownDescription": "Model name, exactly as `#fim.provider#` expects it - e.g. `qwen2.5-coder:1.5b`, `codestral-latest`, `deepseek-coder`.\n\nAutocomplete works best with a fill-in-the-middle code model. Run **FIM: Select Model** from the command palette to pick from the models your provider reports."
+          "markdownDescription": "Model name, exactly as `#fim.provider#` expects it - e.g. `qwen2.5-coder:1.5b`, `codestral-latest`, `deepseek-flash`.\n\nAutocomplete works best with a fill-in-the-middle code model. Run **FIM: Select Model** from the command palette to pick from the models your provider reports."
         },
         "fim.apiBase": {
           "type": "string",

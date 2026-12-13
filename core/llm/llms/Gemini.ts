@@ -37,7 +37,7 @@ class Gemini extends BaseLLM {
   static providerName = "gemini";
 
   static defaultOptions: Partial<LLMOptions> = {
-    model: "gemini-2.5-flash",
+    model: "gemini-3.5-flash-lite",
     apiBase: "https://generativelanguage.googleapis.com/v1beta/",
     maxStopWords: 5,
     maxEmbeddingBatchSize: 100,

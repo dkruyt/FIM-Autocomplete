@@ -6,7 +6,7 @@ class TARS extends OpenAI {
   static providerName = "tars";
   static defaultOptions: Partial<LLMOptions> = {
     apiBase: "https://api.router.tetrate.ai/v1",
-    model: "gpt-5-mini",
+    model: "gpt-6.1-terra",
     promptTemplates: {},
     useLegacyCompletionsEndpoint: false,
   };
