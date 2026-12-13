@@ -6,7 +6,7 @@ class Msty extends Ollama {
   static providerName = "msty";
   static defaultOptions: Partial<LLMOptions> = {
     apiBase: "http://localhost:10000",
-    model: "codellama-7b",
+    model: "qwen2.5-coder:1.5b",
   };
 }
 

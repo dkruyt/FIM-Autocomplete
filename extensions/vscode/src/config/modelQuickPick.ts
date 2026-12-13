@@ -73,23 +73,23 @@ const HOSTED: ProviderChoice[] = [
     detail: "Codestral is purpose-built for FIM.",
     fim: true,
     needsApiKey: true,
-    suggestedModels: ["codestral-latest", "codestral-2405"],
+    suggestedModels: ["codestral-latest"],
   },
   {
     id: "deepseek",
     label: "DeepSeek",
-    detail: "deepseek-coder has native FIM support.",
+    detail: "deepseek-flash has native FIM support (non-thinking mode).",
     fim: true,
     needsApiKey: true,
-    suggestedModels: ["deepseek-coder"],
+    suggestedModels: ["deepseek-flash", "deepseek-v4-pro"],
   },
   {
     id: "inception",
     label: "Inception",
-    detail: "Mercury Coder, a diffusion code model.",
+    detail: "Mercury Edit 2 (hosted API shutting down Dec 28, 2026).",
     fim: true,
     needsApiKey: true,
-    suggestedModels: ["mercury-coder-small"],
+    suggestedModels: ["mercury-edit-2"],
   },
   {
     id: "siliconflow",
@@ -126,8 +126,10 @@ const CODE_MODEL_HINTS = [
   "granite",
   "mercury",
   "seed-coder",
+  "qwen3-coder",
   "qwen2.5-coder",
   "deepseek-coder",
+  "deepseek-flash",
 ];
 
 function looksLikeCodeModel(model: string): boolean {
@@ -361,7 +363,7 @@ export async function selectModel(): Promise<void> {
   // been trained on.
   void vscode.window
     .showWarningMessage(
-      `"${desc.model}" doesn't look like a code model. Autocomplete works best with a fill-in-the-middle model such as qwen2.5-coder, codestral or deepseek-coder.`,
+      `"${desc.model}" doesn't look like a code model. Autocomplete works best with a fill-in-the-middle model such as qwen2.5-coder, codestral or deepseek-flash.`,
       "Keep it",
       "Pick another",
     )

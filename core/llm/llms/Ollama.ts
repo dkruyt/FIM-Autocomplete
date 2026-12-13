@@ -153,7 +153,7 @@ class Ollama extends BaseLLM implements ModelInstaller {
   static providerName = "ollama";
   static defaultOptions: Partial<LLMOptions> = {
     apiBase: "http://localhost:11434/",
-    model: "codellama-7b",
+    model: "qwen2.5-coder:1.5b",
     maxEmbeddingBatchSize: 64,
   };
 

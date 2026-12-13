@@ -14,7 +14,7 @@ class Moonshot extends OpenAI {
 
   static defaultOptions: Partial<LLMOptions> = {
     apiBase: "https://api.moonshot.cn/v1/",
-    model: "moonshot-v1-8k",
+    model: "kimi-k3.1-pro-highspeed",
     promptTemplates: {},
     useLegacyCompletionsEndpoint: false,
   };
